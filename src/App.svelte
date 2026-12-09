@@ -10,10 +10,11 @@
   import { SUPPORTED_LOCALES, LOCALE_NAMES, setLocale, type SupportedLocale } from "./i18n";
   import Modal from "./components/Modal.svelte";
   import AboutDialog from "./components/AboutDialog.svelte";
+  import Hero from "./components/Hero.svelte";
   import WebAppRow from "./components/WebAppRow.svelte";
   import WebAppFormModal from "./components/WebAppFormModal.svelte";
   import type { Browser, ExtensionChanges, WebApp, WebAppInput } from "./lib/webapps";
-  import { Plus, Minus, Moon, Sun, Globe } from "lucide-svelte";
+  import { Globe, Minus, Moon, Plus, Sun } from "lucide-svelte";
 
   let webapps: WebApp[] = [];
   let browsers: Browser[] = [];
@@ -228,53 +229,39 @@
   {/if}
 
   {#if $frameless}
-    <div class="relative h-7 shrink-0" data-tauri-drag-region>
-      <div class="absolute right-2 top-[3px]"><WindowControls /></div>
-    </div>
+    <div class="absolute right-2 top-[5px] z-40"><WindowControls /></div>
   {/if}
 
-  <div class="p-4 pb-0 shrink-0 {$frameless ? 'pt-0' : ''}" data-tauri-drag-region="deep">
-    <div
-      class="relative rounded border border-border overflow-hidden flex flex-col items-start justify-end p-4 min-h-[110px]"
-      style="background: linear-gradient(rgba(20, 20, 22, 0.25), rgba(20, 20, 22, 0.82)), url('/assets/hero/webapp-manager-background.jpg'); background-size: cover; background-position: center;"
+  <Hero title={$_("hero.title")} description={$_("hero.description")} icon={Globe}>
+    <select
+      value={$locale}
+      on:change={onLanguageChange}
+      class="appearance-none bg-primary/20 backdrop-blur-sm border border-primary/30 text-primary rounded px-2 py-1 text-[0.7rem] focus:outline-none"
+      title={$_("sidebar.language")}
     >
-      <div class="absolute top-3 right-3">
-        <select
-          value={$locale}
-          on:change={onLanguageChange}
-          class="appearance-none bg-primary/20 backdrop-blur-sm border border-primary/30 text-primary rounded px-2 py-1 text-[0.7rem] focus:outline-none"
-          title={$_("sidebar.language")}
-        >
-          {#each SUPPORTED_LOCALES as code}
-            <option value={code}>{LOCALE_NAMES[code]}</option>
-          {/each}
-        </select>
-      </div>
-
-      <div class="absolute bottom-3 right-3 flex items-center gap-1.5">
-        <button
-          class="p-1.5 rounded bg-primary/20 backdrop-blur-sm border border-primary/30 text-primary hover:bg-primary/30"
-          title={$_("webapp.addTooltip")}
-          on:click={openAdd}
-        >
-          <Plus size={14} />
-        </button>
-        <button
-          class="p-1.5 rounded bg-primary/20 backdrop-blur-sm border border-primary/30 text-primary hover:bg-primary/30 disabled:opacity-40 disabled:pointer-events-none"
-          title={$_("webapp.removeTooltip")}
-          disabled={!selectedId}
-          on:click={() => {
-            const w = webapps.find((x) => x.id === selectedId);
-            if (w) askDelete(w);
-          }}
-        >
-          <Minus size={14} />
-        </button>
-      </div>
-      <p class="text-white font-semibold text-[0.95rem]">{$_("hero.title")}</p>
-      <p class="text-[0.75rem] text-white/85 mt-0.5">{$_("hero.description")}</p>
-    </div>
-  </div>
+      {#each SUPPORTED_LOCALES as code}
+        <option value={code}>{LOCALE_NAMES[code]}</option>
+      {/each}
+    </select>
+    <button
+      class="p-1.5 rounded bg-primary/20 backdrop-blur-sm border border-primary/30 text-primary hover:bg-primary/30"
+      title={$_("webapp.addTooltip")}
+      on:click={openAdd}
+    >
+      <Plus size={14} />
+    </button>
+    <button
+      class="p-1.5 rounded bg-primary/20 backdrop-blur-sm border border-primary/30 text-primary hover:bg-primary/30 disabled:opacity-40 disabled:pointer-events-none"
+      title={$_("webapp.removeTooltip")}
+      disabled={!selectedId}
+      on:click={() => {
+        const w = webapps.find((x) => x.id === selectedId);
+        if (w) askDelete(w);
+      }}
+    >
+      <Minus size={14} />
+    </button>
+  </Hero>
 
   <div class="flex-1 overflow-y-auto content-scroll p-4">
     {#if !loading && webapps.length === 0}
